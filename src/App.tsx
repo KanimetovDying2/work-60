@@ -11,8 +11,11 @@ function App() {
 
   useEffect(() => {
     const fetchData = async () => {
-      const data = await getMessages();
-      setMessages(data);
+      const data = await getMessages(lastDateRef.current);
+      if (data.length === 0) return;
+      const lastMsg = data[data.length - 1];
+      lastDateRef.current = lastMsg.datetime;
+      setMessages((prev) => [...prev, ...data]);
     };
     fetchData();
     const id = setInterval(fetchData, 3000);
