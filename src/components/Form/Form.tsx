@@ -1,15 +1,24 @@
 import { useState } from "react";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Box from "@mui/material/Box";
 
-export const Form = () => {
+type Props = {
+  onNewMessage: () => void;
+};
+
+export const Form = ({ onNewMessage }: Props) => {
   const [form, setForm] = useState({
     author: "",
     message: "",
   });
 
   return (
-    <form
+    <Box
+      component="form"
       onSubmit={async (e) => {
         e.preventDefault();
+
         const data = new URLSearchParams();
         data.set("author", form.author);
         data.set("message", form.message);
@@ -19,23 +28,36 @@ export const Form = () => {
           body: data,
         });
 
+        onNewMessage();
+
         setForm({
           author: "",
           message: "",
         });
       }}
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 2,
+        maxWidth: 400,
+        margin: "0 auto",
+      }}
     >
-      <input
-        name="author"
-        onChange={(event) => setForm({ ...form, author: event.target.value })}
+      <TextField
+        label="Author"
         value={form.author}
+        onChange={(e) => setForm({ ...form, author: e.target.value })}
       />
-      <input
-        name="message"
-        onChange={(event) => setForm({ ...form, message: event.target.value })}
+
+      <TextField
+        label="Message"
         value={form.message}
+        onChange={(e) => setForm({ ...form, message: e.target.value })}
       />
-      <button type="submit">Send</button>
-    </form>
+
+      <Button type="submit" variant="contained">
+        Send
+      </Button>
+    </Box>
   );
 };

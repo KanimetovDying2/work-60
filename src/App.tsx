@@ -9,17 +9,21 @@ function App() {
   const lastDateRef = useRef<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
 
+  const fetchData = async () => {
+    const data = await getMessages(lastDateRef.current);
+
+    if (data.length === 0) return;
+    const lastMsg = data[data.length - 1];
+    lastDateRef.current = lastMsg.datetime;
+
+    setMessages((prev) => {
+      const existingIds = new Set(prev.map((m) => m._id));
+      const filtered = data.filter((m) => !existingIds.has(m._id));
+      return [...prev, ...filtered];
+    });
+  };
+
   useEffect(() => {
-    const fetchData = async () => {
-      const data = await getMessages(lastDateRef.current);
-
-      if (data.length === 0) return;
-      const lastMsg = data[data.length - 1];
-      lastDateRef.current = lastMsg.datetime;
-
-      setMessages((prev) => [...prev, ...data]);
-    };
-
     fetchData();
     const id = setInterval(fetchData, 3000);
     return () => clearInterval(id);
@@ -28,7 +32,7 @@ function App() {
   return (
     <div>
       <MessageList messages={messages} />
-      <Form/>
+      <Form onNewMessage={fetchData} />
     </div>
   );
 }
