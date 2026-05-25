@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import "./App.css";
 import type { Message } from "./types";
 import { getMessages } from "./api/getMessages";
 import { MessageList } from "./components/MessageList/MessageList";
@@ -13,6 +12,7 @@ function App() {
     const data = await getMessages(lastDateRef.current);
 
     if (data.length === 0) return;
+
     const lastMsg = data[data.length - 1];
     lastDateRef.current = lastMsg.datetime;
 
